@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TFIS - Field Intelligence System (v2.0)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="nav-container">
+            <span class="logo">TFIS Group 149</span>
+            <div id="connection-badge" class="badge online">System Ready</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="control-panel card">
+            <div class="panel-header">
+                <h2>Field Operations Hub</h2>
+                <button id="sync-btn" class="btn btn-sync">Sync Pending to Google Sheets</button>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-card total">
+                    <span class="metric-value" id="total-count">0</span>
+                    <span class="metric-label">Total Local Entries</span>
+                </div>
+                <div class="metric-card pending">
+                    <span class="metric-value" id="cached-count">0</span>
+                    <span class="metric-label">Waiting to Sync</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="insights-panel card">
+            <h3>Automated Community Diagnostic Insights</h3>
+            <div id="insights-container" class="insights-grid">
+                <p class="empty-state">No diagnostic flags raised. Begin field entry to populate indicators.</p>
+            </div>
+        </div>
+
+        <div class="registry-panel card">
+            <h3>Local Review Registry (Click to Edit Past Forms)</h3>
+            <p class="registry-subtitle">Form edits made here update your phone's storage before global cloud synchronization.</p>
+            <div id="registry-container" class="registry-grid">
+                <p class="empty-state">No active household records found in local memory storage.</p>
+            </div>
+        </div>
+
+        <form id="survey-form" class="survey-form">
+            <input type="hidden" id="editing-id" value="">
+
+            <div id="form-mode-indicator" class="mode-banner standard-mode">
+                Active State: Creating New Household Entry
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 1: Enumerator & Spatial Control</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="enumerator">Enumerator Name <span class="required">*</span></label>
+                        <input type="text" id="enumerator" required placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="respondent">Respondent Name / ID</label>
+                        <input type="text" id="respondent" placeholder="Optional/Anonymous">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 2: Household Demographics</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="hhSize">Household Size</label>
+                        <input type="number" id="hhSize" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="hhHeadGender">Gender of Household Head</label>
+                        <select id="hhHeadGender">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="incomeLevel">Estimated Income Level</label>
+                        <select id="incomeLevel">
+                            <option value="Low">Low</option>
+                            <option value="Medium">Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 3: Water, Sanitation & Hygiene (WASH)</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="waterSource">Main Water Source</label>
+                        <select id="waterSource">
+                            <option value="Borehole">Borehole</option>
+                            <option value="Well">Well</option>
+                            <option value="River">River/Stream</option>
+                            <option value="Pipe-borne">Pipe-borne</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="waterDistance">Distance to Water Source (Minutes Walk)</label>
+                        <input type="number" id="waterDistance" min="0" value="0">
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="hasToilet">Household Toilet Facility?</label>
+                        <select id="hasToilet">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="toiletType">Type of Toilet</label>
+                        <select id="toiletType">
+                            <option value="None">None / Open Defecation</option>
+                            <option value="Pit latrine">Pit Latrine</option>
+                            <option value="WC">Water Closet (WC)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="wasteDisposal">Solid Waste Disposal Method</label>
+                        <select id="wasteDisposal">
+                            <option value="Open dumping">Open Dumping</option>
+                            <option value="Burning">Burning</option>
+                            <option value="Organized collection">Organized Collection</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 4: Health Metrics</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="commonDisease">Most Prevalent Family Disease</label>
+                        <select id="commonDisease">
+                            <option value="Malaria">Malaria</option>
+                            <option value="Typhoid">Typhoid</option>
+                            <option value="Diarrhea">Diarrhea</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="healthDistance">Distance to Nearest Facility (km)</label>
+                        <input type="number" step="0.1" id="healthDistance" min="0" value="0">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="healthType">Primary Healthcare Provider</label>
+                        <select id="healthType">
+                            <option value="CHPS">CHPS Compound</option>
+                            <option value="Clinic">Clinic</option>
+                            <option value="Hospital">Hospital</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="usesNet">Do Members Sleep Under ITNs?</label>
+                        <select id="usesNet">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 5: Education Environment</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="childrenSchool">Children in School</label>
+                        <input type="number" id="childrenSchool" min="0" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="schoolAttendance">Attendance Consistency</label>
+                        <select id="schoolAttendance">
+                            <option value="Regular">Regular</option>
+                            <option value="Irregular">Irregular</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="schoolDistance">Average Distance to School (km)</label>
+                        <input type="number" step="0.1" id="schoolDistance" min="0" value="0">
+                    </div>
+                </div>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="schoolElectricity">School Grid Electricity?</label>
+                        <select id="schoolElectricity">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="schoolTeachers">Adequate Teachers Available?</label>
+                        <select id="schoolTeachers">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hasDropouts">Observed School Dropouts?</label>
+                        <select id="hasDropouts">
+                            <option value="No">No</option>
+                            <option value="Yes">Yes</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 6: Agriculture & Livelihoods</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="mainOccupation">Primary Household Occupation</label>
+                        <select id="mainOccupation">
+                            <option value="Farming">Farming</option>
+                            <option value="Trading">Trading</option>
+                            <option value="Skilled work">Skilled Work / Artisan</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="cropsGrown">Primary Crops Cultivated</label>
+                        <input type="text" id="cropsGrown" placeholder="e.g. Maize, Yam, Cassava">
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="hasStorage">Post-Harvest Storage Facilities?</label>
+                        <select id="hasStorage">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="agricChallenges">Primary Production Challenge</label>
+                        <select id="agricChallenges">
+                            <option value="Input cost">High Input Cost</option>
+                            <option value="Storage">Post-Harvest Losses</option>
+                            <option value="Market access">Poor Market Access</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 7: Infrastructure</h2>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label for="roadCondition">Road Network State</label>
+                        <select id="roadCondition">
+                            <option value="Good">Good</option>
+                            <option value="Fair">Fair</option>
+                            <option value="Poor">Poor</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="gridElectricity">Grid Electricity Access?</label>
+                        <select id="gridElectricity">
+                            <option value="Yes">Yes</option>
+                            <option value="No">No</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="mobileNetwork">Mobile Signal Strength</label>
+                        <select id="mobileNetwork">
+                            <option value="Good">Good</option>
+                            <option value="Poor">Poor</option>
+                            <option value="None">None</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section card">
+                <h2>Section 8: Geospatial & Media Evidence</h2>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>GPS Coordinates</label>
+                        <button type="button" id="gps-btn" class="btn btn-secondary">Capture Coordinates</button>
+                        <input type="text" id="gps-display" readonly placeholder="No Location Captured">
+                    </div>
+                    <div class="form-group">
+                        <label for="photo-input">Field Photo Asset Upload</label>
+                        <input type="file" id="photo-input" accept="image/*" capture="environment">
+                        <div id="photo-preview-container"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions-sticky">
+                <button type="submit" id="submit-btn" class="btn btn-submit">Save Local Field Entry</button>
+                <button type="button" id="cancel-edit-btn" class="btn btn-cancel hidden">Cancel Edit Mode</button>
+            </div>
+        </form>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>
